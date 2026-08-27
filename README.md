@@ -7,10 +7,12 @@ to a contestant in one click.
 ![The full flow: a wheel loaded with tickets as bright wedges spins under the flapper, lands on a winner, and the prize wedge card appears](docs/screenshots/spin.gif)
 
 When the wheel stops, the winning wedge glows and your prize appears — a wedge
-lifted off the wheel announcing the ticket you've won. The card's color
-matches the wedge you landed on; every fourth wedge is a themed prize wedge
-with scenery modeled on the show's real prizes (a Hawaii trip, A New Car, a
-boat, the Million-Dollar Wedge, Gift Tag, Mystery Wedge, and the Express):
+lifted off the wheel announcing the ticket you've won. What you land on is
+what you get: plain wedges pay a card in that wedge's own color, and every
+fourth wedge is a themed prize wedge drawn right on the wheel (hub-to-rim
+gradient and scenery in perspective) with dressings modeled on the show's
+real prizes — a Hawaii trip, A New Car, a boat, the Million-Dollar Wedge,
+Gift Tag, Mystery Wedge, and the Express:
 
 ![A landed spin: the winning wedge highlighted under the flapper, with the sunset prize-wedge card showing ticket details and a Reassign prize button](docs/screenshots/winner.png)
 
@@ -46,7 +48,8 @@ Open <http://localhost:5174/?mock=1> to play with ~40 fake tickets.
 - **No tickets?** That's a BANKRUPT wedge. Jira errors get LOSE A TURN.
 - **Sound**: the spin clatter uses real flapper clicks sampled out of the
   show's wheel recording (`sounds/wheel-click-*.wav`), scheduled at each wedge
-  boundary along the wheel's deceleration curve. The show's theme loops
+  boundary along the wheel's deceleration curve. On page load the audience
+  chants *"Wheel! Of! Jira!"*, then the show's theme fades in and loops
   quietly underneath everything; landing rings the letter-reveal ding, an
   empty board plays the Bankrupt slide, Jira errors and failed assigns get
   the buzzer, awarding a ticket plays the puzzle-solved applause, and a fresh
