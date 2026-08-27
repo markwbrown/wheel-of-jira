@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { JiraApiError } from '../api/client'
 import { useAssignMutation, useAssignableUsers } from '../hooks/useJira'
+import { playSfx } from '../lib/sound'
 import type { JiraUser } from '../types/jira'
 
 export function AssigneePicker({
@@ -8,11 +9,14 @@ export function AssigneePicker({
   projectKey,
   currentAssignee,
   onAssigned,
+  tone = 'ink',
 }: {
   issueKey: string
   projectKey: string
   currentAssignee: JiraUser | null
   onAssigned: (user: JiraUser | null) => void
+  /** 'ink' on bright card faces, 'light' on dark ones. */
+  tone?: 'ink' | 'light'
 }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -24,8 +28,12 @@ export function AssigneePicker({
       { issueKey, accountId: user?.accountId ?? null },
       {
         onSuccess: () => {
+          playSfx('puzzle-solved', 0.4)
           onAssigned(user)
           setOpen(false)
+        },
+        onError: () => {
+          playSfx('buzzer', 0.5)
         },
       },
     )
@@ -45,7 +53,12 @@ export function AssigneePicker({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-lg border-2 border-ink bg-ink px-4 py-2 font-wedge text-sm font-semibold uppercase tracking-wider text-gold transition-colors hover:bg-studio"
+          className={
+            'rounded-lg border-2 px-4 py-2 font-wedge text-sm font-semibold uppercase tracking-wider transition-colors ' +
+            (tone === 'ink'
+              ? 'border-ink bg-ink text-gold hover:bg-studio'
+              : 'border-tile bg-gold text-ink hover:bg-tile')
+          }
         >
           {currentAssignee ? 'Reassign prize…' : 'Award to…'}
         </button>

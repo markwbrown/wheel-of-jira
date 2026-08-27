@@ -1,5 +1,6 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { mockEnabled } from './api/mock'
+import { isMuted, playSfx, setMuted, startShowOpen } from './lib/sound'
 import { FilterBar } from './components/FilterBar'
 import { SetupGuard } from './components/SetupGuard'
 import { WheelPanel } from './components/WheelPanel'
@@ -32,15 +33,45 @@ function TitleTiles({ text }: { text: string }) {
   )
 }
 
+interface Winner {
+  issue: JiraIssue
+  index: number
+  wedgeCount: number
+}
+
 export default function App() {
   const [filters, dispatch] = useReducer(filtersReducer, initialFilters)
-  const [winner, setWinner] = useState<JiraIssue | null>(null)
+  const [winner, setWinner] = useState<Winner | null>(null)
+  const [muted, setMutedState] = useState(isMuted)
   const issuesQuery = useIssues(filters)
+
+  // show open: the chant, then the studio theme humming under everything
+  useEffect(() => {
+    startShowOpen()
+  }, [])
 
   // a new filter combination is a new round — clear the previous winner
   useEffect(() => {
     setWinner(null)
   }, [filters])
+
+  // reveal cue when a freshly chosen project's board comes up
+  const revealPlayedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (
+      filters.projectKey &&
+      issuesQuery.isSuccess &&
+      revealPlayedFor.current !== filters.projectKey
+    ) {
+      revealPlayedFor.current = filters.projectKey
+      playSfx('puzzle-reveal', 0.4)
+    }
+  }, [filters.projectKey, issuesQuery.isSuccess])
+
+  const toggleMute = () => {
+    setMuted(!muted)
+    setMutedState(!muted)
+  }
 
   return (
     <SetupGuard>
@@ -52,11 +83,22 @@ export default function App() {
             </p>
             <TitleTiles text="WHEEL OF JIRA" />
           </div>
-          {mockEnabled && (
-            <span className="rounded-full border-2 border-gold/60 px-3 py-1 font-wedge text-xs font-semibold uppercase tracking-widest text-gold">
-              Mock mode
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {mockEnabled && (
+              <span className="rounded-full border-2 border-gold/60 px-3 py-1 font-wedge text-xs font-semibold uppercase tracking-widest text-gold">
+                Mock mode
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-pressed={muted}
+              title={muted ? 'Sound is off' : 'Sound is on'}
+              className="rounded-full border-2 border-studio-edge px-3 py-1 font-wedge text-xs font-semibold uppercase tracking-widest text-cloud transition-colors hover:border-gold/70 hover:text-tile"
+            >
+              {muted ? '🔇 Sound off' : '🔊 Sound on'}
+            </button>
+          </div>
         </header>
 
         <FilterBar filters={filters} dispatch={dispatch} />
@@ -75,13 +117,17 @@ export default function App() {
               approxTotal={issuesQuery.data?.approxTotal}
               loading={issuesQuery.isLoading}
               error={issuesQuery.error}
-              onWinner={setWinner}
+              onWinner={(issue, index, wedgeCount) =>
+                setWinner({ issue, index, wedgeCount })
+              }
             />
             <aside className="lg:sticky lg:top-8">
               {winner ? (
                 <WinnerCard
-                  key={winner.key}
-                  issue={winner}
+                  key={winner.issue.key}
+                  issue={winner.issue}
+                  winnerIndex={winner.index}
+                  wedgeCount={winner.wedgeCount}
                   projectKey={filters.projectKey}
                 />
               ) : (

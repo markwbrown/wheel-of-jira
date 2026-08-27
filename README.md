@@ -7,7 +7,10 @@ to a contestant in one click.
 ![The full flow: a wheel loaded with tickets as bright wedges spins under the flapper, lands on a winner, and the prize wedge card appears](docs/screenshots/spin.gif)
 
 When the wheel stops, the winning wedge glows and your prize appears — a wedge
-lifted off the wheel, tropical vacation included:
+lifted off the wheel announcing the ticket you've won. The card's color
+matches the wedge you landed on; every fourth wedge is a themed prize wedge
+with scenery modeled on the show's real prizes (a Hawaii trip, A New Car, a
+boat, the Million-Dollar Wedge, Gift Tag, Mystery Wedge, and the Express):
 
 ![A landed spin: the winning wedge highlighted under the flapper, with the sunset prize-wedge card showing ticket details and a Reassign prize button](docs/screenshots/winner.png)
 
@@ -41,6 +44,15 @@ Open <http://localhost:5174/?mock=1> to play with ~40 fake tickets.
   around the rim while it spins. The red flapper at the top calls the winner;
   the gold hub is the spin button.
 - **No tickets?** That's a BANKRUPT wedge. Jira errors get LOSE A TURN.
+- **Sound**: the spin clatter uses real flapper clicks sampled out of the
+  show's wheel recording (`sounds/wheel-click-*.wav`), scheduled at each wedge
+  boundary along the wheel's deceleration curve. The show's theme loops
+  quietly underneath everything; landing rings the letter-reveal ding, an
+  empty board plays the Bankrupt slide, Jira errors and failed assigns get
+  the buzzer, awarding a ticket plays the puzzle-solved applause, and a fresh
+  project's board gets the reveal chime. Browsers block autoplay, so audio
+  may wait for your first click. The 🔊 button in the header mutes everything
+  and remembers your choice.
 - **Awarding** calls `PUT /rest/api/3/issue/{key}/assignee`, so the token's
   account needs assign permission in the project.
 - Fetching caps at 400 tickets per round; a banner tells you to narrow the

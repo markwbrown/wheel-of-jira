@@ -1,6 +1,12 @@
+import { useEffect } from 'react'
 import { JiraApiError } from '../api/client'
+import { playSfx } from '../lib/sound'
 
 export function ErrorBanner({ error }: { error: unknown }) {
+  useEffect(() => {
+    playSfx('buzzer', 0.5)
+  }, [])
+
   const message =
     error instanceof JiraApiError
       ? `Jira returned HTTP ${error.status}${error.messages.length ? `: ${error.messages.join('; ')}` : ''}`

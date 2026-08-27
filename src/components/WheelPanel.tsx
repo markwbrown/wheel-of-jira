@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { pickWinnerIndex, targetRotation } from '../lib/wheel-math'
+import { playSfx, startSpinTicks } from '../lib/sound'
 import type { JiraIssue } from '../types/jira'
 import { EmptyState } from './EmptyState'
 import { ErrorBanner } from './ErrorBanner'
@@ -41,7 +42,7 @@ export interface WheelPanelProps {
   approxTotal: number | undefined
   loading: boolean
   error: unknown
-  onWinner: (issue: JiraIssue) => void
+  onWinner: (issue: JiraIssue, winnerIndex: number, wedgeCount: number) => void
 }
 
 export function WheelPanel({
@@ -71,10 +72,16 @@ export function WheelPanel({
   const wheelIssues = spin.snapshot ?? issues
   const count = wheelIssues.length
 
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const spinSeconds = prefersReducedMotion ? 0.6 : 4.5
+
   const handleSpin = () => {
     if (spin.phase === 'spinning' || issues.length === 0) return
     const winnerIndex = pickWinnerIndex(issues.length)
     const rotation = targetRotation(spin.rotation, winnerIndex, issues.length)
+    startSpinTicks(spinSeconds, rotation - spin.rotation, issues.length)
     dispatch({ type: 'spin', rotation, winnerIndex, snapshot: issues })
   }
 
@@ -82,14 +89,10 @@ export function WheelPanel({
     if (spin.phase !== 'spinning') return
     dispatch({ type: 'landed' })
     if (spin.winnerIndex !== null && spin.snapshot) {
-      onWinner(spin.snapshot[spin.winnerIndex])
+      playSfx('ding', 0.5)
+      onWinner(spin.snapshot[spin.winnerIndex], spin.winnerIndex, spin.snapshot.length)
     }
   }
-
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const spinSeconds = prefersReducedMotion ? 0.6 : 4.5
 
   if (error != null) {
     return <ErrorBanner error={error} />

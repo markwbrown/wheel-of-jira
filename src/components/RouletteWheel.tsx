@@ -5,12 +5,15 @@ import {
   R,
   WHEEL_SIZE,
   bulbPositions,
+  centeredSegmentPath,
   labelPlacement,
   labelTier,
+  midAngle,
   segmentColor,
   segmentPath,
 } from '../lib/wheel-math'
 import { truncate } from '../lib/adf'
+import { THEMES, themeFor } from './prizes'
 import type { JiraIssue } from '../types/jira'
 
 function labelFor(issue: JiraIssue, count: number): string {
@@ -78,6 +81,27 @@ export function RouletteWheel({
               <stop offset="60%" stopColor="#e7ebf4" />
               <stop offset="100%" stopColor="#7d8598" />
             </linearGradient>
+            {/* hub→rim gradients for themed prize wedges, matching their cards */}
+            {THEMES.map((theme) => (
+              <linearGradient
+                key={theme.id}
+                id={`wedge-${theme.id}`}
+                gradientUnits="userSpaceOnUse"
+                x1={CX}
+                y1={CY}
+                x2={CX}
+                y2={CY - R}
+              >
+                {theme.stops.map(([offset, color]) => (
+                  <stop key={offset} offset={offset} stopColor={color} />
+                ))}
+              </linearGradient>
+            ))}
+            {count > 1 && (
+              <clipPath id="wedge-clip">
+                <path d={centeredSegmentPath(count)} />
+              </clipPath>
+            )}
           </defs>
 
           {/* chrome outer rim, marquee band, gold inner ring */}
@@ -105,6 +129,47 @@ export function RouletteWheel({
             issues.map((issue, i) => {
               const isWinner = landed && i === winnerIndex
               const dimmed = landed && i !== winnerIndex
+              const theme = themeFor(i)
+              if (theme) {
+                // themed prize wedge: drawn at 12 o'clock and rotated into
+                // place so its hub→rim gradient and scenery sit "in
+                // perspective" on the wheel, exactly matching its card
+                const wedgeWidth = (2 * Math.PI * R) / count
+                const decorW = Math.max(24, Math.min(70, wedgeWidth * 0.95))
+                const decor = theme.wedgeDecor
+                return (
+                  <g
+                    key={issue.id}
+                    transform={`rotate(${midAngle(i, count)} ${CX} ${CY})`}
+                    opacity={dimmed ? 0.25 : 1}
+                    className={isWinner ? 'winner-glow' : undefined}
+                  >
+                    <path
+                      d={centeredSegmentPath(count)}
+                      fill={`url(#wedge-${theme.id})`}
+                      stroke={isWinner ? '#ffd23f' : '#fdfaf3'}
+                      strokeWidth={isWinner ? 4 : 1.5}
+                      strokeOpacity={isWinner ? 1 : 0.9}
+                    >
+                      <title>{`${issue.key} — ${issue.fields.summary}`}</title>
+                    </path>
+                    {decor && (
+                      <g clipPath="url(#wedge-clip)">
+                        <svg
+                          x={CX - decorW / 2}
+                          y={CY - R + 8}
+                          width={decorW}
+                          height={decorW * decor.aspect}
+                          viewBox={decor.viewBox}
+                          overflow="visible"
+                        >
+                          {decor.content}
+                        </svg>
+                      </g>
+                    )}
+                  </g>
+                )
+              }
               return (
                 <path
                   key={issue.id}

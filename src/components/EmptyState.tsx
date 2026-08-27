@@ -1,4 +1,11 @@
+import { useEffect } from 'react'
+import { playSfx } from '../lib/sound'
+
 export function EmptyState() {
+  useEffect(() => {
+    playSfx('bankrupt', 0.45)
+  }, [])
+
   return (
     <div className="flex aspect-square w-full max-w-[560px] items-center justify-center justify-self-center">
       <div className="w-full max-w-[320px] drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]">

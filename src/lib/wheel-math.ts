@@ -53,6 +53,19 @@ export function midAngle(index: number, count: number): number {
   return (360 / count) * (index + 0.5)
 }
 
+/**
+ * A wedge path centered on 12 o'clock (spanning ±half a segment). Themed
+ * wedges are drawn with this inside a group rotated to their mid-angle, so a
+ * single vertical hub→rim gradient renders in the right orientation.
+ */
+export function centeredSegmentPath(count: number): string {
+  const half = 180 / count
+  const [x1, y1] = polar(-half, R)
+  const [x2, y2] = polar(half, R)
+  const largeArc = 2 * half > 180 ? 1 : 0
+  return `M ${CX} ${CY} L ${x1} ${y1} A ${R} ${R} 0 ${largeArc} 1 ${x2} ${y2} Z`
+}
+
 export interface LabelPlacement {
   x: number
   y: number
