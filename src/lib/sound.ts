@@ -32,7 +32,7 @@ export type SfxName =
 
 export function playSfx(name: SfxName, volume = 0.5): void {
   if (muted) return
-  const audio = new Audio(`/sounds/${name}.mp3`)
+  const audio = new Audio(`${BASE}sounds/${name}.mp3`)
   audio.volume = volume
   void audio.play().catch(() => {
     // pre-gesture autoplay rejection — one-shots just stay silent
@@ -41,7 +41,10 @@ export function playSfx(name: SfxName, volume = 0.5): void {
 
 /* ------------------------------------------------------------ ambient theme */
 
-const THEME_URL = '/sounds/Wheel_of_Fortune_Theme_2006-present.mp3'
+// BASE_URL is '/' in dev and '/wheel-of-jira/' on GitHub Pages
+const BASE = import.meta.env.BASE_URL
+
+const THEME_URL = `${BASE}sounds/Wheel_of_Fortune_Theme_2006-present.mp3`
 const THEME_VOLUME = 0.08
 
 let themeEl: HTMLAudioElement | null = null
@@ -64,7 +67,7 @@ function playTheme(): void {
   })
 }
 
-const CHANT_URL = '/sounds/woj-chant.mp3'
+const CHANT_URL = `${BASE}sounds/woj-chant.mp3`
 
 /** Show open: the audience chants "Wheel! Of! Jira!", then the quiet
  * studio-theme bed fades in and loops under everything. Starts on load (or
@@ -104,9 +107,9 @@ export function setMuted(value: boolean): void {
 
 // Real flapper clicks sampled out of the show's wheel-spin recording.
 const CLICK_URLS = [
-  '/sounds/wheel-click-1.wav',
-  '/sounds/wheel-click-2.wav',
-  '/sounds/wheel-click-3.wav',
+  `${BASE}sounds/wheel-click-1.wav`,
+  `${BASE}sounds/wheel-click-2.wav`,
+  `${BASE}sounds/wheel-click-3.wav`,
 ]
 let clickData: ArrayBuffer[] | null = null
 let clickBuffers: AudioBuffer[] | null = null
