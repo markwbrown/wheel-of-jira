@@ -4,6 +4,9 @@ The backlog game show. Filter your Jira tickets by project, epic, sprint, and
 status; spin the big wheel; the flapper picks the next ticket and you award it
 to a contestant in one click.
 
+**🎡 [Try the live demo](https://markwbrown.github.io/wheel-of-jira/)** — runs
+on mock tickets, no Jira needed. Sound on.
+
 ![The full flow: a wheel loaded with tickets as bright wedges spins under the flapper, lands on a winner, and the prize wedge card appears](docs/screenshots/spin.gif)
 
 When the wheel stops, the winning wedge glows and your prize appears — a wedge
