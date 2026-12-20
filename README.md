@@ -22,9 +22,9 @@ Gift Tag, Mystery Wedge, and the Express:
 ## Setup
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env   # then fill in your Jira site, email, and API token
-npm run dev
+pnpm dev
 ```
 
 Create an API token at
@@ -66,6 +66,6 @@ Open <http://localhost:5174/?mock=1> to play with ~40 fake tickets.
 
 ## Scripts
 
-- `npm run dev` — start the show
-- `npm run test` — unit tests for the JQL builder, ADF flattener, and wheel math
-- `npm run typecheck` / `npm run build`
+- `pnpm dev` — start the show
+- `pnpm test` — unit tests for the JQL builder, ADF flattener, and wheel math
+- `pnpm typecheck` / `pnpm build`

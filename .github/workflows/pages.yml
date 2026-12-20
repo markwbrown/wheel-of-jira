@@ -23,8 +23,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - run: npm run build -- --base=/wheel-of-jira/
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build --base=/wheel-of-jira/
         env:
           VITE_FORCE_MOCK: '1'
       - uses: actions/upload-pages-artifact@v3
